@@ -1,15 +1,21 @@
-import { Tv, Presentation, Video, Volume2, Building2, Users } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { Label } from "@/components/ui/label";
+
+import { DateField } from "@/components/date-field";
+import { InputField } from "@/components/input-field";
+import { SelectField } from "@/components/select-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { InputField } from "@/components/input-field";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { SubCard, SubCardContent, SubCardHeader } from "@/components/ui/sub-card";
-import { SelectField } from "@/components/select-field";
-import { DateField } from "@/components/date-field";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ErrorBoundary, Suspense } from "@suspensive/react";
+import { SuspenseQueries } from '@suspensive/react-query';
+import { Tv, Presentation, Video, Volume2, Building2, Users } from "lucide-react";
+
+import { getReservations, getRooms } from "../api";
 import { RoomSelect } from "./room-select";
+
 
 export function BookingTab() {
   return (
@@ -20,19 +26,31 @@ export function BookingTab() {
         </CardHeader>
         <CardContent>
           <DateField label="날짜 선택" />
-          <SubCard>
-            <SubCardHeader>회의실 1</SubCardHeader>
-            <SubCardContent>
-              <Badge variant="outline">10:00 - 11:00</Badge>
-              <Badge variant="outline">10:00 - 11:00</Badge>
-            </SubCardContent>
-          </SubCard>
-          <SubCard>
-            <SubCardHeader>회의실 2</SubCardHeader>
-            <SubCardContent>
-              <p className="text-muted-foreground text-sm">예약 없음</p>
-            </SubCardContent>
-          </SubCard>
+          <ErrorBoundary fallback={<p>예약 현황을 불러오는 중 오류가 발생했습니다.</p>}>
+            <Suspense fallback="loading...">
+              <SuspenseQueries queries={[getRooms(), getReservations('2026-02-01')]} select={(data) => console.log(data)}>
+                {([{ data: rooms }, { data: reservations }]) => rooms?.map(room => {
+                  console.log(room, reservations)
+                  return null
+                  // return (
+                  //   <SubCard key={room.id}>
+                  //     <SubCardHeader>{room.name}</SubCardHeader>
+                  //     <SubCardContent>
+                  //       <Badge variant="outline">10:00 - 11:00</Badge>
+                  //       <Badge variant="outline">10:00 - 11:00</Badge>
+                  //     </SubCardContent>
+                  //   </SubCard>
+                  // )
+                  // <SubCard>
+                  //   <SubCardHeader>회의실 2</SubCardHeader>
+                  //   <SubCardContent>
+                  //     <p className="text-muted-foreground text-sm">예약 없음</p>
+                  //   </SubCardContent>
+                  // </SubCard>)
+                })}
+              </SuspenseQueries>
+            </Suspense>
+          </ErrorBoundary>
         </CardContent>
       </Card>
 

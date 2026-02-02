@@ -18,7 +18,7 @@ export function MyReservationsTab() {
         endTime="11:00"
         capacity={4}
         equipments={["tv"]}
-        onCancel={() => {}}
+        onCancel={() => { }}
       />
       <ReservationCard
         name="회의실 2"
@@ -27,7 +27,7 @@ export function MyReservationsTab() {
         endTime="11:00"
         capacity={4}
         equipments={["tv", "whiteboard"]}
-        onCancel={() => {}}
+        onCancel={() => { }}
       />
     </div>
   );

@@ -38,8 +38,11 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "1.1.6",
-    "@tanstack/react-query": "^5.62.8",
+    "@suspensive/react": "^3.18.0",
+    "@suspensive/react-query": "^3.18.0",
+    "@tanstack/react-query": "^5.90.20",
     "autoprefixer": "^10.4.20",
+    "axios": "^1.13.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "1.0.4",
@@ -49,6 +52,7 @@
     "ky": "^1.14.2",
     "lucide-react": "^0.454.0",
     "msw": "^2.12.7",
+    "nuqs": "^2.8.7",
     "react": "19.2.0",
     "react-day-picker": "9.8.0",
     "react-dom": "19.2.0",
@@ -60,7 +64,7 @@
     "tailwind-merge": "^3.3.1",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^1.1.2",
-    "zod": "3.25.76"
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
