@@ -14,5 +14,6 @@
     "editor.defaultFormatter": "vscode.typescript-language-features"
   },
   "eslint.nodePath": ".yarn/sdks",
+  "eslint.useFlatConfig": true,
   "prettier.prettierPath": ".yarn/sdks/prettier/index.cjs"
 }

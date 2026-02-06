@@ -1,9 +1,9 @@
-import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { PropsWithChildren } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookingTab } from "@/src/pages/components/booking-tab";
 import { MyReservationsTab } from "@/src/pages/components/my-reservations-tab";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { PropsWithChildren } from "react";
 
 const TAB_VALUES = ["booking", "my-reservations"] as const;
 type TabValue = (typeof TAB_VALUES)[number];

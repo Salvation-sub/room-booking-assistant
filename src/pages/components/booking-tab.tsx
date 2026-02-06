@@ -10,14 +10,40 @@ import { Label } from "@/components/ui/label";
 import { SubCard, SubCardContent, SubCardHeader } from "@/components/ui/sub-card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ErrorBoundary, Suspense } from "@suspensive/react";
-import { SuspenseQueries } from '@suspensive/react-query';
+import { SuspenseQueries, SuspenseQuery } from '@suspensive/react-query';
 import { Tv, Presentation, Video, Volume2, Building2, Users } from "lucide-react";
+import { parseAsIsoDate, parseAsString, useQueryState } from "nuqs";
 
 import { getReservations, getRooms } from "../api";
 import { RoomSelect } from "./room-select";
+import { format, parseISO } from "date-fns";
 
+/** 로컬 타임존 기준 오늘 날짜를 yyyy-MM-dd 형식으로 반환 */
+const getTodayString = () => format(new Date(), 'yyyy-MM-dd');
+
+/** 09:00 ~ 20:00, 30분 간격 시간 옵션 생성 */
+const generateTimeOptions = () => {
+  const options: { label: string; value: string }[] = [];
+  for (let hour = 9; hour <= 20; hour++) {
+    for (const minute of [0, 30]) {
+      if (hour === 20 && minute === 30) continue; // 20:30 제외
+      const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+      options.push({ label: time, value: time });
+    }
+  }
+  return options;
+};
+
+const TIME_OPTIONS = generateTimeOptions();
 
 export function BookingTab() {
+  const [reservedDate, setReservedDate] = useQueryState(
+    "reservedDate",
+    parseAsString.withDefault(getTodayString())
+  );
+
+  const [bookingDate, setBookingDate] = useQueryState('bookingDate', parseAsString.withDefault(getTodayString()));
+
   return (
     <div className="space-y-6">
       <Card>
@@ -25,30 +51,21 @@ export function BookingTab() {
           <CardTitle>예약 현황</CardTitle>
         </CardHeader>
         <CardContent>
-          <DateField label="날짜 선택" />
+          <DateField label="날짜 선택" value={parseISO(reservedDate)} onSelect={(date) => void setReservedDate(date ? format(date, 'yyyy-MM-dd') : null)} />
           <ErrorBoundary fallback={<p>예약 현황을 불러오는 중 오류가 발생했습니다.</p>}>
             <Suspense fallback="loading...">
-              <SuspenseQueries queries={[getRooms(), getReservations('2026-02-01')]} select={(data) => console.log(data)}>
-                {([{ data: rooms }, { data: reservations }]) => rooms?.map(room => {
-                  console.log(room, reservations)
-                  return null
-                  // return (
-                  //   <SubCard key={room.id}>
-                  //     <SubCardHeader>{room.name}</SubCardHeader>
-                  //     <SubCardContent>
-                  //       <Badge variant="outline">10:00 - 11:00</Badge>
-                  //       <Badge variant="outline">10:00 - 11:00</Badge>
-                  //     </SubCardContent>
-                  //   </SubCard>
-                  // )
-                  // <SubCard>
-                  //   <SubCardHeader>회의실 2</SubCardHeader>
-                  //   <SubCardContent>
-                  //     <p className="text-muted-foreground text-sm">예약 없음</p>
-                  //   </SubCardContent>
-                  // </SubCard>)
-                })}
-              </SuspenseQueries>
+              <SuspenseQuery {...getReservations(reservedDate)}>
+                {({ data: reservations }) => reservations?.map((reservation) => (
+                  <SubCard key={reservation.id}>
+                    <SubCardHeader>{reservation.roomId}</SubCardHeader>
+                    <SubCardContent>
+                      <Badge variant="outline">{reservation.start} - {reservation.end}</Badge>
+                      <Badge variant="outline">{reservation.attendees}명</Badge>
+                    </SubCardContent>
+                  </SubCard>
+                )
+                )}
+              </SuspenseQuery>
             </Suspense>
           </ErrorBoundary>
         </CardContent>
@@ -59,10 +76,10 @@ export function BookingTab() {
           <CardTitle>예약 조건</CardTitle>
         </CardHeader>
         <CardContent>
-          <DateField label="날짜" />
+          <DateField label="날짜" value={parseISO(bookingDate)} onSelect={(date) => void setBookingDate(date ? format(date, 'yyyy-MM-dd') : null)} />
           <InputField label="참석 인원" placeholder="1" type="number" min={1} />
-          <SelectField label="시작 시간" options={[]} />
-          <SelectField label="종료 시간" options={[]} />
+          <SelectField label="시작 시간" options={TIME_OPTIONS} />
+          <SelectField label="종료 시간" options={TIME_OPTIONS} />
           <SelectField
             label="선호 층 (선택)"
             options={[
@@ -108,6 +125,6 @@ export function BookingTab() {
           <Button size="lg">예약하기</Button>
         </CardContent>
       </Card>
-    </div>
+    </div >
   );
 }
